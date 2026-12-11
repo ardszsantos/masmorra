@@ -1,23 +1,22 @@
-## What changed?
+<!--
+Update log only: one change per line, no explanations or reasons.
+Format: `- Area: change`. Delete sections that have no entries.
+Areas: Gameplay, Enemies, Abilities, Upgrades, Rooms, UI, Art, Tools, Build, Tests, Docs.
+See docs/pull-requests.md.
+-->
 
-<!-- Briefly describe the changes in plain language. -->
+## Added
 
--
+- Area: 
 
-## Why?
+## Changed
 
-<!-- Explain the problem or improvement this addresses. -->
+- Area: 
 
-## How was it checked?
+## Removed
 
-<!-- List checks actually performed. State if testing was not performed. -->
+- Area: 
 
--
+## Fixed
 
-## Screenshots or videos
-
-<!-- Optional: show visible changes. Remove this section if unnecessary. -->
-
-## Known issues
-
-<!-- Describe remaining issues or write "None known." -->
+- Area: 
