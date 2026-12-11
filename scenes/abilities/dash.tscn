@@ -1,9 +1,22 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/dash_ability.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/dash_wind.gd" id="2_wind"]
+[ext_resource type="Shader" path="res://shaders/dash_wind.gdshader" id="3_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wind"]
+resource_local_to_scene = true
+shader = ExtResource("3_shader")
 
 [node name="Dash" type="Node"]
 script = ExtResource("1")
 ability_id = &"dash"
 trigger_id = &"double_flick"
 stamina_cost = 25.0
+distance = 300.0
+duration = 0.15
+
+[node name="Wind" type="Node2D" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_wind")
+script = ExtResource("2_wind")

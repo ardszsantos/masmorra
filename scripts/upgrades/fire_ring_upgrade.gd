@@ -15,6 +15,8 @@ const Targets = preload("res://scripts/upgrades/upgrade_targets.gd")
 @export var damage_per_level: float = 3.0
 @export var burn_duration: float = 3.0
 @export var burn_damage_per_second: float = 4.0
+## Level at which the fire looks fully intense. Visual only: levels have no cap.
+@export_range(2, 20, 1) var full_intensity_level: int = 5
 
 var _remaining: float = 0.0
 
@@ -32,6 +34,9 @@ func _physics_process(delta: float) -> void:
 	var ring := Fire.new()
 	ring.actor = actor
 	ring.upgrade_owner = self
+	# Read at each activation, so a level-up shows on the next ring.
+	ring.visual_level = level
+	ring.visual_full_level = full_intensity_level
 	ring.follows_actor = true
 	ring.radius = radius
 	ring.inner_radius = maxf(0.0, radius - thickness)

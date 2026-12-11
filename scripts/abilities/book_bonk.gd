@@ -1,5 +1,8 @@
 extends "res://scripts/abilities/player_ability.gd"
 
+## Emitted when the book hits the ground; an interrupted jump never emits it.
+signal impacted(contact_position: Vector2)
+
 const Knowledge = preload("res://scripts/abilities/nerd_knowledge.gd")
 const WaveScene = preload("res://scenes/abilities/book_wave.tscn")
 const Wave = preload("res://scripts/abilities/book_wave.gd")
@@ -75,6 +78,7 @@ func _slam() -> void:
 	wave.global_position = impact
 	_waves.append(wave)
 	wave.tree_exiting.connect(_forget_wave.bind(wave), CONNECT_ONE_SHOT)
+	impacted.emit(impact)
 
 func _forget_wave(wave: Wave) -> void:
 	_waves.erase(wave)

@@ -2,6 +2,7 @@ extends Node2D
 ## Spawned only at book contact: a local smash followed by a traveling wavefront.
 const ENEMY_MASK: int = 10
 const WALL_MASK: int = 1
+const HitReaction = preload("res://scripts/gameplay/hit_reaction.gd")
 @export_range(0.1, 1.0) var duration: float = 0.35
 var actor: CharacterBody2D
 var direction := Vector2.RIGHT
@@ -55,7 +56,8 @@ func _damage_area(radius: float, impact: bool) -> void:
 		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 			continue
 		_hit.append(target.get_instance_id())
-		target.take_damage(impact_damage if impact else damage, global_position)
+		# Both the book contact and the wavefront cancel whatever the target is doing.
+		target.take_damage(impact_damage if impact else damage, global_position, HitReaction.Impact.INTERRUPT)
 
 func _draw() -> void:
 	var progress := _elapsed / duration

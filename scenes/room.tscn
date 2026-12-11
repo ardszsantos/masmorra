@@ -9,15 +9,14 @@
 [ext_resource type="Texture2D" uid="uid://d34pwl7f02bkp" path="res://assets/tiles/tileWallLeft.png" id="6_wall_left"]
 [ext_resource type="Texture2D" uid="uid://c7hk7vyurw88e" path="res://assets/tiles/tileWallRight.png" id="7_wall_right"]
 [ext_resource type="Script" uid="uid://da0v7u3hwp8n4" path="res://scripts/gameplay/room_tile_art.gd" id="8_tile_art"]
-
-[ext_resource type="Texture2D" path="res://assets/tiles/tileFloorVar2.png" id="floor_var2"]
-[ext_resource type="Texture2D" path="res://assets/tiles/tileFloorVar3.png" id="floor_var3"]
-[ext_resource type="Texture2D" path="res://assets/tiles/tileFloorVar4.png" id="floor_var4"]
-[ext_resource type="Texture2D" path="res://assets/tiles/tileFloorVar5.png" id="floor_var5"]
-[ext_resource type="Texture2D" path="res://assets/tiles/corner_top_left.png" id="corner_top_left"]
-[ext_resource type="Texture2D" path="res://assets/tiles/corner_top_right.png" id="corner_top_right"]
-[ext_resource type="Texture2D" path="res://assets/tiles/corner_bottom_left.png" id="corner_bottom_left"]
-[ext_resource type="Texture2D" path="res://assets/tiles/corner_bottom_right.png" id="corner_bottom_right"]
+[ext_resource type="Texture2D" uid="uid://68x7lfr0kyw0" path="res://assets/tiles/corner_bottom_left.png" id="corner_bottom_left"]
+[ext_resource type="Texture2D" uid="uid://do57n4fvf0dq0" path="res://assets/tiles/corner_bottom_right.png" id="corner_bottom_right"]
+[ext_resource type="Texture2D" uid="uid://cuqfvoco3omrp" path="res://assets/tiles/corner_top_left.png" id="corner_top_left"]
+[ext_resource type="Texture2D" uid="uid://d4aywgxhjhgfa" path="res://assets/tiles/corner_top_right.png" id="corner_top_right"]
+[ext_resource type="Texture2D" uid="uid://crgvoei667emd" path="res://assets/tiles/tileFloorVar2.png" id="floor_var2"]
+[ext_resource type="Texture2D" uid="uid://csgo2vufv0va" path="res://assets/tiles/tileFloorVar3.png" id="floor_var3"]
+[ext_resource type="Texture2D" uid="uid://b3asdsgj55uov" path="res://assets/tiles/tileFloorVar4.png" id="floor_var4"]
+[ext_resource type="Texture2D" uid="uid://cfeglfjys4f1b" path="res://assets/tiles/tileFloorVar5.png" id="floor_var5"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ffxv4"]
 texture = ExtResource("1_36trf")

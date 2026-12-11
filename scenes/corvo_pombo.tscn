@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/purple_head.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/gameplay/corvo_pombo.gd" id="crow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_5.png" id="idle_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_6.png" id="idle_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_1.png" id="flap_open_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_2.png" id="flap_open_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_3.png" id="flap_closed_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_4.png" id="flap_closed_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_8.png" id="dash_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_7.png" id="dash_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_9.png" id="dash_up_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_10.png" id="dash_up_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_12.png" id="dash_down_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/corvo-pombo/covino_inimigo_11.png" id="dash_down_right"]
+[ext_resource type="Script" path="res://scripts/gameplay/corvo_spacing.gd" id="spacing"]
+
+; Detection reach = this radius + the inherited 22 px body = spacing_distance.
+[sub_resource type="CircleShape2D" id="SpacingReach"]
+radius = 34.0
+
+; Frame order must match the Pose enum in corvo_pombo.gd.
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("idle_left")}, {"duration": 1.0, "texture": ExtResource("idle_right")}, {"duration": 1.0, "texture": ExtResource("flap_open_left")}, {"duration": 1.0, "texture": ExtResource("flap_open_right")}, {"duration": 1.0, "texture": ExtResource("flap_closed_left")}, {"duration": 1.0, "texture": ExtResource("flap_closed_right")}, {"duration": 1.0, "texture": ExtResource("dash_left")}, {"duration": 1.0, "texture": ExtResource("dash_right")}, {"duration": 1.0, "texture": ExtResource("dash_up_left")}, {"duration": 1.0, "texture": ExtResource("dash_up_right")}, {"duration": 1.0, "texture": ExtResource("dash_down_left")}, {"duration": 1.0, "texture": ExtResource("dash_down_right")}],
+"loop": false,
+"name": &"default",
+"speed": 1.0
+}]
+
+[node name="CorvoPombo" instance=ExtResource("1")]
+script = ExtResource("crow")
+visual_height = 48.0
+first_windup = 1.1
+followup_windup = 0.8
+keep_dash_lock = true
+
+[node name="Visual" parent="." index="0"]
+texture_filter = 4
+sprite_frames = SubResource("Frames")
+
+; Detects only enemy bodies (layer 8); exposes nothing to other areas.
+[node name="Spacing" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("spacing")
+
+[node name="Reach" type="CollisionShape2D" parent="Spacing"]
+shape = SubResource("SpacingReach")

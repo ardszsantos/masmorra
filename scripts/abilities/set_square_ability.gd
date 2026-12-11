@@ -9,6 +9,15 @@ const ProjectileScene = preload("res://scenes/abilities/set_square_projectile.ts
 var _projectile: Projectile
 @onready var _actor: CharacterBody2D = get_parent().get_parent() as CharacterBody2D
 
+func _ready() -> void:
+	get_parent().combat_context_changed.connect(_on_combat_context_changed)
+
+## The context drops only once a crossing is committed (or on shutdown), so a throw never
+## stays behind on the floor being left.
+func _on_combat_context_changed(_room: Node2D, combat_active: bool) -> void:
+	if not combat_active:
+		cancel()
+
 func try_activate(direction: Vector2) -> bool:
 	if active or is_instance_valid(_projectile) or direction.is_zero_approx():
 		return false
@@ -40,4 +49,7 @@ func cancel() -> void:
 	_projectile = null
 
 func _exit_tree() -> void:
+	var controller := get_parent()
+	if controller.combat_context_changed.is_connected(_on_combat_context_changed):
+		controller.combat_context_changed.disconnect(_on_combat_context_changed)
 	cancel()

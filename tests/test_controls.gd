@@ -86,7 +86,7 @@ func run() -> void:
 	var queue_hud = main.get_node("HUD/GestureQueueHud")
 	var settings = main.get_node("HUD/SettingsMenu")
 	player.set_physics_process(false)
-	check(not settings.has_node("SettingsPanel/Margin/Options/MobSpawnToggle"), "Spawn disabling option must be removed")
+	check(settings.find_child("MobSpawnToggle", true, false) == null, "Spawn disabling option must be removed")
 	check(pad.size.is_equal_approx(root.get_visible_rect().size), "Gesture surface must fill the viewport")
 	for fraction in [Vector2(0.05, 0.05), Vector2(0.95, 0.05), Vector2(0.05, 0.95), Vector2(0.95, 0.95)]:
 		var screen_touch := InputEventScreenTouch.new()
@@ -343,7 +343,7 @@ func test_new_gestures() -> void:
 	for tick in range(20):
 		traveled += abilities.resolve_velocity(Vector2.ZERO, 0.01).x * 0.01
 		abilities.step(0.01)
-	check(is_equal_approx(traveled, 200.0), "Dash must travel configured distance")
+	check(is_equal_approx(traveled, abilities.get_node("Dash").distance), "Dash must travel configured distance")
 	body.free()
 	target.free()
 

@@ -1,6 +1,11 @@
 extends Control
 ## Visual queue of completed stroke tokens. Each direction occupies one square.
 
+## Countdown ring radius as a fraction of the token size.
+const RING_RADIUS_RATIO := 0.39
+## Smallest movement of the countdown ring tip, in pixels, that triggers a redraw.
+const RING_REDRAW_DISTANCE := 0.5
+
 @export_range(40.0, 120.0) var token_size: float = 72.0
 @export_range(4.0, 32.0) var token_gap: float = 12.0
 @export var token_color := Color(1.0, 0.82, 0.28, 0.98)
@@ -13,12 +18,20 @@ var _remaining: float = 0.0
 var _duration: float = 1.0
 var _completed: bool = false
 var _failed: bool = false
+var _drawn_remaining: float = 0.0
+var _pending_style: StyleBoxFlat
+var _completed_style: StyleBoxFlat
+var _failed_style: StyleBoxFlat
 
 func _ready() -> void:
+	_pending_style = _token_style(token_color)
+	_completed_style = _token_style(completed_color)
+	_failed_style = _token_style(failed_color)
 	visible = false
 	set_process(false)
 
 func _draw() -> void:
+	_drawn_remaining = _remaining
 	if queued_directions.is_empty():
 		return
 	var total_width := queued_directions.size() * token_size + (queued_directions.size() - 1) * token_gap
@@ -29,7 +42,8 @@ func _draw() -> void:
 func _draw_token(point: Vector2, direction: Vector2) -> void:
 	var rect := Rect2(point, Vector2.ONE * token_size)
 	var color := failed_color if _failed else (completed_color if _completed else token_color)
-	draw_style_box(_token_style(color), rect)
+	var style := _failed_style if _failed else (_completed_style if _completed else _pending_style)
+	draw_style_box(style, rect)
 	var center := rect.get_center()
 	var heading := direction.normalized()
 	var side := heading.orthogonal()
@@ -42,7 +56,7 @@ func _draw_token(point: Vector2, direction: Vector2) -> void:
 		finish - heading * token_size * 0.08 - side * token_size * 0.11,
 	]), color)
 	var progress := clampf(_remaining / _duration, 0.0, 1.0)
-	draw_arc(center, token_size * 0.39, -PI / 2.0, -PI / 2.0 + TAU * progress, 36, color, 3.0, true)
+	draw_arc(center, token_size * RING_RADIUS_RATIO, -PI / 2.0, -PI / 2.0 + TAU * progress, 36, color, 3.0, true)
 
 func _token_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -101,5 +115,7 @@ func _process(delta: float) -> void:
 	_remaining = maxf(0.0, _remaining - delta)
 	if _remaining <= 0.0:
 		clear_queued_stroke()
-	else:
+		return
+	var ring_travel := TAU * token_size * RING_RADIUS_RATIO * absf(_drawn_remaining - _remaining) / _duration
+	if ring_travel >= RING_REDRAW_DISTANCE:
 		queue_redraw()

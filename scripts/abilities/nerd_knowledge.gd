@@ -1,6 +1,8 @@
 extends Node
 ## Owns knowledge and reading independently of movement and attack execution.
 signal changed(stacks: int, progress: float, reading: bool)
+signal preparation_changed(ready: bool)
+var prepared: bool = false
 
 const MAX_STACKS: int = 3
 const Player = preload("res://scripts/player.gd")
@@ -74,6 +76,10 @@ func _stop() -> void:
 	_interrupt_reading()
 
 func _publish() -> void:
+	var next_prepared := _combat_active and _still_time >= reading_delay
+	if prepared != next_prepared:
+		prepared = next_prepared
+		preparation_changed.emit(prepared)
 	if is_instance_valid(book):
 		book.visible = reading
 	changed.emit(stacks, progress, reading)

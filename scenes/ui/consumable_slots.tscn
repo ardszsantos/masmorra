@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/consumable_slots_hud.gd" id="1_hud"]
+[ext_resource type="StyleBox" path="res://scenes/ui/consumable_slot_empty.tres" id="2_empty"]
+[ext_resource type="Texture2D" path="res://assets/sprites/consumables/bread.png" id="3_bread"]
+[ext_resource type="FontFile" path="res://assets/fonts/biz-udmincho/BIZUDMincho-Regular.ttf" id="4_font"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area_padding.gd" id="5_safe_area"]
+
+[node name="ConsumableSlots" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_hud")
+
+; Top right, just below the settings button (which ends at y = 288).
+[node name="Slots" type="HBoxContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -194.0
+offset_top = 300.0
+offset_right = -24.0
+offset_bottom = 380.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="First" type="Panel" parent="Slots"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("2_empty")
+
+[node name="Icon" type="TextureRect" parent="Slots/First"]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_bread")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bite" type="Control" parent="Slots/First"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Second" type="Panel" parent="Slots"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("2_empty")
+
+[node name="Icon" type="TextureRect" parent="Slots/Second"]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_bread")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bite" type="Control" parent="Slots/Second"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+; Directly under the slots.
+[node name="Message" type="Label" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -324.0
+offset_top = 388.0
+offset_right = -24.0
+offset_bottom = 412.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SafeAreaPadding" type="Node" parent="." node_paths=PackedStringArray("controls")]
+script = ExtResource("5_safe_area")
+controls = [NodePath("../Slots"), NodePath("../Message")]

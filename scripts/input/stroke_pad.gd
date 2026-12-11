@@ -4,6 +4,11 @@ signal stroke_started(position: Vector2)
 signal stroke_sampled(position: Vector2)
 signal stroke_ended(cancelled: bool)
 
+## Glow passes drawn from the widest, faintest layer to the bright core.
+const LAYER_WIDTH_SCALES: Array[float] = [5.0, 3.0, 1.5, 0.65]
+const LAYER_OPACITIES: Array[float] = [0.045, 0.10, 0.35, 1.0]
+const CORE_LAYER: int = 3
+
 @export var trail_color := Color(0.55, 0.85, 1.0, 0.95)
 @export_range(1.0, 12.0) var trail_width: float = 4.0
 @export_range(0.0, 5.0) var trail_hold_time: float = 1.5
@@ -15,6 +20,8 @@ var _smoother := preload("res://scripts/input/stroke_smoother.gd").new()
 var touch_index: int = -1
 var _points := PackedVector2Array()
 var _ages := PackedFloat32Array()
+## Scratch buffer reused by every trail glow pass.
+var _trail_colors := PackedColorArray()
 var _queued_directions: Array[Vector2] = []
 var _queue_positions: Array[Vector2] = []
 var _queue_remaining: float = 0.0
@@ -34,19 +41,19 @@ func _draw() -> void:
 		_draw_queue_marker()
 		return
 	# Wide translucent layers provide a glow even in the compatibility renderer.
-	for layer in range(4):
-		var width_scale: float = [5.0, 3.0, 1.5, 0.65][layer]
-		var opacity: float = [0.045, 0.10, 0.35, 1.0][layer]
-		var colors := PackedColorArray()
-		for index in range(_points.size()):
-			var fade := _trail_opacity(_ages[index])
+	if _points.size() > 1:
+		if _trail_colors.size() != _points.size():
+			_trail_colors.resize(_points.size())
+		for layer in range(LAYER_WIDTH_SCALES.size()):
 			var color := trail_color
-			if layer == 3:
+			if layer == CORE_LAYER:
 				color = color.lerp(Color.WHITE, 0.7)
-			color.a = trail_color.a * opacity * fade * (glow_strength if layer < 3 else 1.0)
-			colors.append(color)
-		if _points.size() > 1:
-			draw_polyline_colors(_points, colors, trail_width * width_scale, true)
+			var layer_alpha := trail_color.a * LAYER_OPACITIES[layer]
+			var strength := glow_strength if layer < CORE_LAYER else 1.0
+			for index in range(_points.size()):
+				color.a = layer_alpha * _trail_opacity(_ages[index]) * strength
+				_trail_colors[index] = color
+			draw_polyline_colors(_points, _trail_colors, trail_width * LAYER_WIDTH_SCALES[layer], true)
 	if not _points.is_empty():
 		var tip := trail_color.lerp(Color.WHITE, 0.8)
 		tip.a = trail_color.a * _trail_opacity(_ages[-1])
@@ -56,14 +63,12 @@ func _draw() -> void:
 func _draw_stabilized_circle() -> void:
 	if _circle_radius <= 0.0:
 		return
-	for layer in range(4):
-		var width_scale: float = [5.0, 3.0, 1.5, 0.65][layer]
-		var opacity: float = [0.045, 0.10, 0.35, 1.0][layer]
+	for layer in range(LAYER_WIDTH_SCALES.size()):
 		var color := trail_color
-		if layer == 3:
+		if layer == CORE_LAYER:
 			color = color.lerp(Color.WHITE, 0.7)
-		color.a = trail_color.a * opacity * (glow_strength if layer < 3 else 1.0)
-		draw_arc(_circle_center, _circle_radius, 0.0, TAU, 96, color, trail_width * width_scale, true)
+		color.a = trail_color.a * LAYER_OPACITIES[layer] * (glow_strength if layer < CORE_LAYER else 1.0)
+		draw_arc(_circle_center, _circle_radius, 0.0, TAU, 96, color, trail_width * LAYER_WIDTH_SCALES[layer], true)
 
 func _draw_queue_marker() -> void:
 	if _queue_remaining <= 0.0 or _queued_directions.is_empty():
@@ -89,14 +94,22 @@ func _trail_opacity(age: float) -> float:
 	return 1.0 - smoothstep(0.0, 1.0, progress)
 
 func _process(delta: float) -> void:
+	var changed := false
 	if _queue_remaining > 0.0:
 		_queue_remaining = maxf(0.0, _queue_remaining - delta)
+		# The countdown ring animates, and needs one last redraw to disappear.
+		changed = not _queued_directions.is_empty()
 	for index in range(_ages.size()):
 		_ages[index] += delta
 	while not _ages.is_empty() and _ages[0] >= trail_hold_time + trail_lifetime:
 		_ages.remove_at(0)
 		_points.remove_at(0)
-	queue_redraw()
+		changed = true
+	# Points look static until the oldest one starts fading; the circle never fades.
+	if not _stabilized_circle and not _ages.is_empty() and _ages[0] > trail_hold_time:
+		changed = true
+	if changed:
+		queue_redraw()
 
 func show_queued_stroke(direction: Vector2, duration: float) -> void:
 	_queued_directions = [direction.normalized()]
@@ -203,8 +216,8 @@ func _input(event: InputEvent) -> void:
 				if _points.size() > max_points:
 					_points.remove_at(0)
 					_ages.remove_at(0)
+				queue_redraw()
 			stroke_sampled.emit(point)
-			queue_redraw()
 		get_viewport().set_input_as_handled()
 
 func _finish_stroke(cancelled: bool) -> void:

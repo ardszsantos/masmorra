@@ -1,0 +1,74 @@
+ROOM BUILDER — PEÇAS PARA SALAS PROCEDURAIS
+
+Abra RoomBuilder.exe. O executável contém o app; não precisa instalar Godot.
+
+1. Crie uma peça ou use Criar base retangular (47 × 37 tiles inicialmente).
+2. Pinte Chão, Parede e Apagar. O jogo preserva o interior que você desenhou.
+3. Observe as aberturas diretamente na grade:
+   Azul: faixa de 13 tiles que o jogo pode abrir para conectar outra peça.
+   Laranja: células onde falta chão para permitir uma abertura naquele lado.
+   Não é preciso liberar todos os lados. Não há toggles nem marcadores.
+4. Salvar projeto guarda o trabalho, inclusive peças incompletas.
+5. Exportar para o jogo confere a biblioteca inteira. Cada peça precisa
+   participar de uma dupla jogável dentro dos limites da sala.
+6. Copie o .piece_library.json exportado para Documents/Masmorra/piece-libraries
+   e reinicie o jogo. Essa pasta pode conter várias bibliotecas exportadas.
+
+Um exemplo pronto fica em examples/starter.piece_library.json.
+Abra-o no builder para explorar as aberturas e criar variações.
+
+GEOMETRIA E ENCAIXES
+
+Aberturas são encontradas automaticamente, uma por lado, favorecendo o centro.
+Precisam de uma faixa de chão de 13 × 3 imediatamente para dentro da borda.
+O jogo corta somente a borda usada. Paredes e chão internos são preservados.
+Chão exposto recebe um contorno de parede; margens vazias não ocupam espaço.
+Cima encaixa com baixo, esquerda com direita. As peças não giram nem espelham.
+Passagens internas precisam comportar os personagens: ao menos 3 tiles.
+A grade pode ter de 5 a 129 tiles por lado, mas o desenho efetivo precisa
+caber com outra peça. O limite de 99 × 81 pertence à SALA MONTADA.
+A biblioteca pode ter até 500 peças.
+
+O jogo combina de 2 a 4 peças. Peças e combinações podem repetir.
+Uma dupla compatível por peça é calculada antes da exportação e ao carregar.
+Se uma tentativa aleatória de expansão falhar, a montagem já jogável é mantida.
+Cada sala ganha uma entrada e uma saída distantes pelo caminho caminhável.
+Inimigos, progressão e recompensas continuam sob controle do jogo.
+
+SALVAR NÃO É EXPORTAR
+
+Salvar projeto: .piece_project.json, permite trabalho incompleto.
+Exportar para o jogo: .piece_library.json, só grava bibliotecas compatíveis.
+Exportar não muda o destino do projeto e não descarta alterações não salvas.
+Abrir uma biblioteca exportada permite editá-la e salvar um projeto separado.
+Arquivos antigos de salas ou bibliotecas v1 não são suportados.
+
+CONTROLES
+
+1 — Chão; 2 — Parede; 3 — Apagar; G — Balde.
+[ aumenta o pincel; ] diminui. Segurar repete. Padrão: 3 tiles.
+Mouse direito apaga; roda aproxima/afasta; botão do meio move a grade.
+Enquadrar centraliza. Clique fora de um campo para confirmar o valor.
+Ctrl+S salva projeto; Ctrl+Shift+S salva como; Ctrl+O abre.
+Ctrl+Z desfaz; Ctrl+Y ou Ctrl+Shift+Z refaz.
+Redimensionar preserva o canto superior esquerdo e avisa antes de recortar.
+
+FORMATO V2
+
+format: masmorra.piece_library (jogo) ou masmorra.piece_project (projeto).
+version: 2; rules_version: 1; pieces: lista de peças.
+Cada peça contém somente id, name, width, height e rows.
+Cada linha de rows usa 0 = vazio, 1 = chão, 2 = parede.
+Não há entry, exits, enemies, enemy_types, connectors, piece_type nem
+use_game_defaults no arquivo. Os dados de montagem são derivados da geometria.
+Tiles do jogo: 32 × 32 px.
+
+CÓDIGO E MANUTENÇÃO
+
+app/ é o projeto Godot desktop.
+app/piece_rules.gd é a única fonte das regras de geometria e montagem.
+tools/publish_to_game.ps1 copia essa fonte para o jogo.
+Não edite a cópia em Masmorra isoladamente.
+tools/run_checks.ps1 executa os testes dos dois projetos e confere que as
+cópias das regras são idênticas. Requer autorização antes de executar.
+Os processos de teste têm limite de tempo e são encerrados ao terminar.

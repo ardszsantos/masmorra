@@ -33,6 +33,10 @@ func _notification(what: int) -> void:
 func facing_direction() -> Vector2:
 	return Vector2.from_angle(float(_facing_index) * DIRECTION_STEP)
 
+func face_reading_pose() -> void:
+	_face_direction(Vector2.DOWN)
+	_play_directional_animation(&"idle")
+
 
 func _update_attachment_pose() -> void:
 	var direction := facing_direction()

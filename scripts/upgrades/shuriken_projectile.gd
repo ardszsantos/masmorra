@@ -1,7 +1,7 @@
 extends "res://scripts/upgrades/plasma_projectile.gd"
 
 var _spin: float = 0.0
-const TEXTURE = preload("res://assets/sprites/item-upgrades/shuriken/shuriken-icon.png")
+const TEXTURE = preload("res://assets/sprites/item-upgrades/shuriken/shuriken_2_fix.png")
 @export var sprite_size: float = 24.0
 @export var spin_speed: float = 14.0
 
