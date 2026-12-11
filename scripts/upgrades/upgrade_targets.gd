@@ -5,6 +5,11 @@ const WALL_MASK: int = 1
 const ENEMY_MASK: int = 10
 const BODY_OUTLINE_SAMPLES: int = 32
 
+# Query objects are reused across calls. Queries run synchronously, so sharing them is safe.
+static var _ring_shape: CircleShape2D
+static var _ring_query: PhysicsShapeQueryParameters2D
+static var _ray_query: PhysicsRayQueryParameters2D
+
 
 static func alive(enemy: Node2D) -> bool:
 	if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or not enemy.is_inside_tree():
@@ -18,9 +23,13 @@ static func clear_path(source: Node2D, destination: Vector2) -> bool:
 
 
 static func clear_path_from(source: Node2D, origin: Vector2, destination: Vector2) -> bool:
-	var query := PhysicsRayQueryParameters2D.create(origin, destination, WALL_MASK)
-	query.hit_from_inside = true
-	return source.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+	if _ray_query == null:
+		_ray_query = PhysicsRayQueryParameters2D.new()
+		_ray_query.collision_mask = WALL_MASK
+		_ray_query.hit_from_inside = true
+	_ray_query.from = origin
+	_ray_query.to = destination
+	return source.get_world_2d().direct_space_state.intersect_ray(_ray_query).is_empty()
 
 
 static func nearest_visible(source: Node2D, radius: float, require_clear_path: bool = true, observer: Node2D = null) -> Node2D:
@@ -59,21 +68,27 @@ static func body_radius(enemy: Node2D) -> float:
 
 
 static func touching_ring(source: Node2D, inner_radius: float, outer_radius: float) -> Array[Node2D]:
-	var shape := CircleShape2D.new()
-	shape.radius = outer_radius
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform = Transform2D(0.0, source.global_position)
-	query.collision_mask = ENEMY_MASK
+	return touching_ring_at(source, source.global_position, inner_radius, outer_radius)
+
+
+## Same as touching_ring, centred on `origin` instead of the source's position.
+static func touching_ring_at(source: Node2D, origin: Vector2, inner_radius: float, outer_radius: float) -> Array[Node2D]:
+	if _ring_query == null:
+		_ring_shape = CircleShape2D.new()
+		_ring_query = PhysicsShapeQueryParameters2D.new()
+		_ring_query.shape = _ring_shape
+		_ring_query.collision_mask = ENEMY_MASK
+	_ring_shape.radius = outer_radius
+	_ring_query.transform = Transform2D(0.0, origin)
 	var enemies: Array[Node2D] = []
-	for hit in source.get_world_2d().direct_space_state.intersect_shape(query, 128):
+	for hit in source.get_world_2d().direct_space_state.intersect_shape(_ring_query, 128):
 		var enemy := hit.collider as Node2D
 		if not alive(enemy) or enemies.has(enemy):
 			continue
 		# The outer edge uses the actual body overlap, including scaled shapes.
-		if not _reaches_ring(enemy, source.global_position, inner_radius):
+		if not _reaches_ring(enemy, origin, inner_radius):
 			continue
-		if clear_path(source, enemy.global_position):
+		if clear_path_from(source, origin, enemy.global_position):
 			enemies.append(enemy)
 	return enemies
 

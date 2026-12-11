@@ -15,6 +15,7 @@ var _selected_id: StringName
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	toggle_button.process_mode = Node.PROCESS_MODE_ALWAYS
+	MenuStyle.apply_icon_button(toggle_button, toggle_button.icon)
 	hide()
 	toggle_button.hide()
 	_slots = VBoxContainer.new()
@@ -44,10 +45,7 @@ func _refresh() -> void:
 		slot.custom_minimum_size = Vector2(80, 80)
 		slot.clip_contents = true
 		slot.mouse_filter = Control.MOUSE_FILTER_PASS
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.12, 0.11, 0.12, 0.92)
-		style.border_color = Color(0.5, 0.47, 0.48)
-		style.set_border_width_all(2)
+		var style := MenuStyle.plate_style(MenuStyle.PLATE_FILL, 0.0)
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			slot.add_theme_stylebox_override(state, style)
 		_slots.add_child(slot)

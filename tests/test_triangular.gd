@@ -5,6 +5,7 @@ const ROOM = preload("res://scenes/generated_room.tscn")
 const Rules = preload("res://scripts/gameplay/piece_rules.gd")
 const Triangle = preload("res://scripts/gameplay/triangular.gd")
 const GeneratedRoom = preload("res://scripts/gameplay/generated_room.gd")
+const MAXIMUM_SEARCH_FRAMES: int = 600
 
 var failures: int = 0
 var checks: int = 0
@@ -165,6 +166,12 @@ func test_narrow_corridor() -> void:
 	var enemy := make_enemy(location, room)
 	await settle()
 	enemy._physics_process(0.0)
+	# The search shares a time slice that is only renewed on a new physics frame.
+	for frame in range(MAXIMUM_SEARCH_FRAMES):
+		if not enemy._route.searching:
+			break
+		await physics_frame
+		enemy._physics_process(0.0)
 	check(not enemy._route.circuit.is_empty(), "Narrow rooms must still provide a substantial patrol")
 	exercise_lap(enemy, "L-shaped corridor")
 	exercise_lap(enemy, "Repeated corridor patrol")

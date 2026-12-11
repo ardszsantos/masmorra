@@ -15,6 +15,9 @@ signal gesture_rejected(reason: StringName)
 @export_range(1.0, 60.0) var dash_angle_tolerance_degrees: float = 30.0
 @export_range(0.2, 2.0) var completed_gesture_display_time: float = 0.8
 @export_range(110.0, 150.0) var reverse_minimum_angle_degrees: float = 130.0
+var prepared_bonk_mode: bool = false
+var bonk_prepared: bool = false
+var _bonk_stroke: bool = false
 var _anchor := Vector2.ZERO
 var _tracking: bool = false
 var _points := PackedVector2Array()
@@ -24,6 +27,7 @@ var _queue_deadline: float = 0.0
 func begin(position: Vector2) -> void:
 	_reset_current_stroke()
 	_expire_queue(Time.get_ticks_msec() / 1000.0)
+	_bonk_stroke = prepared_bonk_mode and bonk_prepared
 	_tracking = true
 	_anchor = position
 	_points.append(position)
@@ -35,6 +39,8 @@ func sample(position: Vector2) -> void:
 		if _points.size() >= 512:
 			_points.remove_at(0)
 		_points.append(position)
+	if prepared_bonk_mode and bonk_prepared:
+		_bonk_stroke = true
 	_update_movement(position)
 
 func _update_movement(position: Vector2) -> void:
@@ -62,6 +68,11 @@ func end(cancelled: bool = false) -> void:
 	_reset_current_stroke()
 
 func _complete_line_stroke(direction: Vector2, now: float) -> void:
+	if prepared_bonk_mode and _bonk_stroke:
+		_clear_queue()
+		gesture_completed.emit(direction, completed_gesture_display_time)
+		_emit_action(&"prepared_bonk", direction)
+		return
 	_expire_queue(now)
 	if _queued_direction.is_zero_approx():
 		_queue(direction, now)
@@ -71,7 +82,7 @@ func _complete_line_stroke(direction: Vector2, now: float) -> void:
 	gesture_completed.emit(direction, completed_gesture_display_time)
 	if angle <= dash_angle_tolerance_degrees:
 		_emit_action(&"double_flick", direction)
-	elif angle >= reverse_minimum_angle_degrees:
+	elif not prepared_bonk_mode and angle >= reverse_minimum_angle_degrees:
 		_emit_action(&"book_bonk", direction)
 	else:
 		_emit_action(&"set_square", direction)
@@ -99,6 +110,7 @@ func _emit_action(trigger: StringName, direction: Vector2) -> void:
 	action_requested.emit(trigger, direction)
 
 func _reset_current_stroke() -> void:
+	_bonk_stroke = false
 	_tracking = false
 	_points.clear()
 

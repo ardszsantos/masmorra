@@ -13,6 +13,7 @@ const Targets = preload("res://scripts/upgrades/upgrade_targets.gd")
 const Plasma = preload("res://scripts/upgrades/plasma_projectile.gd")
 const Shuriken = preload("res://scripts/upgrades/shuriken_projectile.gd")
 const Fire = preload("res://scripts/upgrades/fire_area.gd")
+const FireTrail = preload("res://scripts/upgrades/fire_trail.gd")
 const Wave = preload("res://scripts/upgrades/gorgon_wave.gd")
 
 var failures: int = 0
@@ -344,10 +345,10 @@ func test_effect_lifecycle() -> void:
 	var dash := actor.get_node("Abilities/Dash")
 	dash.try_activate(Vector2.RIGHT)
 	jetpack._on_ability_started(dash)
-	check(not effects(Fire).is_empty(), "Jetpack dash must create its owned fire")
+	check(effects(FireTrail).size() == 1, "Jetpack dash must create one owned fire trail")
 	upgrades.set_combat_context(world, false)
 	await settle()
-	check(effects(Fire).is_empty(), "Leaving combat must clear owned fire effects")
+	check(effects(FireTrail).is_empty(), "Leaving combat must clear owned fire effects")
 	check(jetpack._dash == null, "Leaving combat must stop jetpack trail sampling")
 	dash.cancel()
 

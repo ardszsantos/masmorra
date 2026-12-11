@@ -3,11 +3,11 @@ extends Control
 @export var transition: Node
 @export var ui_font: Font
 
-const BACKGROUND := Color("000000")
-const STRIP := Color("898485")
-const STRIP_HOVER := Color("a19b9c")
-const STRIP_PRESSED := Color("706b6c")
-const PAPER := Color("f0eeee")
+const BACKGROUND := MenuStyle.BACKGROUND
+const STRIP := MenuStyle.STRIP
+const STRIP_HOVER := MenuStyle.STRIP_HOVER
+const STRIP_PRESSED := MenuStyle.STRIP_PRESSED
+const PAPER := MenuStyle.PAPER
 # Coordinates from the 720 × 1280 design. Project stretching already applies
 # device scaling; percentage anchors here would shift only the lists
 # when expand mode adds height to the visible area.
@@ -15,7 +15,7 @@ const LIST_TOP: float = 410.0
 const LIST_WIDTH: float = 621.0
 const MAP_LIST_BOTTOM: float = 986.0
 const CHARACTER_INFO_SCENES: Dictionary = {
-	&"Nerd": preload("res://scenes/nerd_kit_page.tscn"),
+	&"Nerd": preload("res://scenes/nerd_b_kit_page.tscn"),
 }
 
 var _home: Control
@@ -46,8 +46,9 @@ func _build_pages() -> void:
 	add_child(backdrop)
 
 	_home = _new_page("Masmorra", "v01.  la ele")
-	_continue_button = _add_action(_home, "Continuar", 503.0, 77.0, _continue_run)
-	_play_button = _add_action(_home, "Nova partida", 603.0, 77.0, _start_run)
+	_continue_button = _add_action(_home, "Continuar", 503.0, 77.0, _continue_run, LIST_WIDTH)
+	(_continue_button.get_child(0) as Label).add_theme_font_size_override("font_size", 28)
+	_play_button = _add_action(_home, "Nova partida", 603.0, 77.0, _start_run, LIST_WIDTH)
 	(_play_button.get_child(0) as Label).add_theme_font_size_override("font_size", 28)
 	_add_action(_home, "Characters", 703.0, 77.0, _open_characters)
 	_add_action(_home, "Maps", 803.0, 77.0, _open_maps)
@@ -62,7 +63,6 @@ func _build_pages() -> void:
 	character_list.add_theme_constant_override("separation", 18)
 	_characters.add_child(character_list)
 	_add_character_choice(character_list, "Nerd", true)
-	_add_character_choice(character_list, "?", false)
 	_add_character_choice(character_list, "?", false)
 	_add_character_choice(character_list, "?", false)
 	_add_action(_characters, "Back", 1060.0, 77.0, _open_home)
@@ -88,7 +88,7 @@ func _build_pages() -> void:
 
 	for page in [_home, _characters, _maps, _kit]:
 		add_child(page)
-	_selection_status = _label(self, "%s Selected" % _selected_character, 26, PAPER)
+	_selection_status = _label(self, "Nova partida: %s selecionado" % _selected_character, 24, PAPER)
 	_selection_status.position = Vector2(70.0, 980.0)
 	_selection_status.size = Vector2(530.0, 48.0)
 
@@ -128,7 +128,7 @@ func _add_action(page: Control, text: String, top: float, height: float,
 	button.add_theme_stylebox_override("hover", _strip_style(STRIP_HOVER))
 	button.add_theme_stylebox_override("pressed", _strip_style(STRIP_PRESSED))
 	button.add_theme_stylebox_override("focus", _strip_style(STRIP))
-	button.add_theme_stylebox_override("disabled", _strip_style(Color("555152")))
+	button.add_theme_stylebox_override("disabled", _strip_style(MenuStyle.STRIP_DISABLED))
 	var title := _label(button, text, 38, PAPER)
 	title.position = Vector2(70.0, (height - 56.0) * 0.5)
 	title.size = Vector2(width - 84.0, 56.0)
@@ -179,14 +179,7 @@ func _add_character_choice(parent: VBoxContainer, text: String, unlocked: bool) 
 
 
 func _strip_style(color: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(0)
-	style.content_margin_left = 0.0
-	style.content_margin_right = 0.0
-	style.content_margin_top = 0.0
-	style.content_margin_bottom = 0.0
-	return style
+	return MenuStyle.strip_style(color)
 
 
 func _label(parent: Control, text: String, font_size: int, color: Color) -> Label:
@@ -223,12 +216,12 @@ func _show_page(page: Control) -> void:
 	_maps.hide()
 	page.show()
 	_selection_status.visible = page == _home or page == _characters
-	_selection_status.text = "%s Selected" % _selected_character
+	_selection_status.text = "Nova partida: %s selecionado" % _selected_character
 
 
 func _select_character(character_id: StringName) -> void:
 	_selected_character = character_id
-	_show_page(_home)
+	_open_home()
 
 func _open_character_info(character_id: StringName) -> void:
 	var page := _create_character_info(character_id)
@@ -242,6 +235,8 @@ func _open_character_info(character_id: StringName) -> void:
 	_show_page(_kit)
 
 func create_selected_character_info() -> Control:
+	if transition != null and transition._run_started:
+		return _create_character_info($"../../CharacterSelection".character_id)
 	return _create_character_info(_selected_character)
 
 func _create_character_info(character_id: StringName) -> Control:
@@ -326,7 +321,10 @@ func _toggle_all_maps() -> void:
 
 func _update_play_state() -> void:
 	_play_button.disabled = not transition.can_start_run()
-	_continue_button.visible = $"../../RunCheckpoint".has_checkpoint()
+	var saved_character: StringName = $"../../RunCheckpoint".saved_character()
+	_continue_button.visible = not saved_character.is_empty()
+	(_continue_button.get_child(0) as Label).text = "Continuar · %s" % saved_character
+	(_play_button.get_child(0) as Label).text = "Nova partida · %s" % _selected_character
 	_continue_button.disabled = not transition.can_start_run()
 	_play_button.position.y = 603.0 if _continue_button.visible else 503.0
 	if _play_button.disabled:
@@ -336,6 +334,7 @@ func _update_play_state() -> void:
 
 
 func _start_run() -> void:
+	$"../../CharacterSelection".select_character(_selected_character)
 	if $"../../RunCheckpoint".start_new_run():
 		_play_button.disabled = true
 		_continue_button.disabled = true

@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" path="res://assets/tiles/tileWallTop.png" id="2_s5wdn"]
 [ext_resource type="Script" uid="uid://cbroknpxsf3x3" path="res://scripts/gameplay/generated_room.gd" id="3_generator"]
 [ext_resource type="Script" uid="uid://b6kh2bjoo450d" path="res://scripts/gameplay/door.gd" id="4_vkqvv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/door.png" id="5_dogit"]
 [ext_resource type="Texture2D" path="res://assets/tiles/tileFloorVar1.png" id="6_floor_var1"]
 [ext_resource type="Texture2D" path="res://assets/tiles/tileWallBottom.png" id="7_wall_bottom"]
 [ext_resource type="Texture2D" path="res://assets/tiles/tileWallLeft.png" id="8_wall_left"]
@@ -143,10 +142,6 @@ position = Vector2(373, 33)
 collision_mask = 4
 script = ExtResource("4_vkqvv")
 
-[node name="Sprite2D" type="Sprite2D" parent="Door" unique_id=1377555905]
-texture_filter = 1
-texture = ExtResource("5_dogit")
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Door" unique_id=573303427]
 shape = SubResource("RectangleShape2D_rplf5")
 
@@ -159,7 +154,5 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 text = "Trancada"
 horizontal_alignment = 1
-
-[node name="Destination" type="Marker2D" parent="." unique_id=403528867]
 
 [connection signal="body_entered" from="Door" to="Door" method="_on_body_entered"]

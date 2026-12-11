@@ -5,12 +5,19 @@ const Health = preload("res://scripts/gameplay/health.gd")
 const ENEMY_MASK: int = 10
 const WALL_MASK: int = 1
 @export var hit_radius: float = 25.0
+@export_range(0.0, 2.0, 0.05) var hitstun_duration: float = 0.25
 @export var spin_speed: float = 15.0
 @export_range(0.15, 0.8) var curve_width_ratio: float = 0.35
 @export_range(100.0, 600.0) var tracking_radius: float = 280.0
 @export_range(30.0, 85.0) var tracking_cone_half_angle: float = 75.0
 @export_range(1.0, 15.0) var steering_speed: float = 8.0
 @export_range(0.05, 0.5) var target_refresh_interval: float = 0.12
+@export_group("Early recall")
+## Outward flight time without a hit or a tracked enemy before the throw heads home.
+@export_range(0.1, 2.0, 0.05) var idle_recall_time: float = 0.6
+## Distance the outward flight may slide along walls, without an enemy to chase,
+## before it heads home instead of tracing the wall.
+@export_range(0.0, 400.0, 5.0) var wall_slide_recall_distance: float = 80.0
 var actor: CharacterBody2D
 var direction := Vector2.RIGHT
 var damage: float = 28.0
@@ -35,6 +42,9 @@ var _owner_trail := PackedVector2Array()
 var _wall_tangent := Vector2.ZERO
 var _last_normal := Vector2.ZERO
 var _record_return_path: bool = false
+var _idle_time: float = 0.0
+var _wall_slide_distance: float = 0.0
+var _tracking: bool = false
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _trail: Line2D = $Trail
 
@@ -79,18 +89,27 @@ func _outward_step(delta: float) -> void:
 	if _target_refresh <= 0.0:
 		_target_refresh = target_refresh_interval
 		_target = _find_target()
+	_tracking = false
 	if _target_alive(_target) and not _hit.has(_target.get_instance_id()):
 		var toward := (_target.global_position - global_position).normalized()
 		if toward.dot(_heading) > -0.15 and _clear_segment(global_position, _target.global_position):
 			# Aim assistance fades before the turnaround to preserve the curve.
 			var attraction := 0.85 * (1.0 - smoothstep(0.55, 0.9, progress))
 			desired = desired.lerp(toward, attraction).normalized()
+			_tracking = true
 	_heading = Vector2.from_angle(rotate_toward(_heading.angle(), desired.angle(), steering_speed * delta))
 	_move_along_walls(_heading * outward_speed * delta)
-	if progress >= 1.0:
-		_returning = true
-		_target = null
-		_hit.clear()
+	# Only chasing an enemy justifies a long flight; otherwise come back soon.
+	_idle_time = 0.0 if _tracking else _idle_time + delta
+	if progress >= 1.0 or _idle_time >= idle_recall_time or _wall_slide_distance >= wall_slide_recall_distance:
+		_begin_return()
+
+
+func _begin_return() -> void:
+	_returning = true
+	_target = null
+	_tracking = false
+	_hit.clear()
 
 func _return_step(delta: float) -> void:
 	var destination := actor.global_position
@@ -149,6 +168,8 @@ func _move_along_walls(motion: Vector2) -> void:
 		_wall_tangent = tangent
 		_last_normal = normal
 		remaining = tangent * collision.get_remainder().length()
+		if not _returning and not _tracking:
+			_wall_slide_distance += remaining.length()
 		_heading = tangent
 
 func _record_owner_path() -> void:
@@ -214,4 +235,9 @@ func _damage_segment(origin: Vector2, destination: Vector2) -> void:
 		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 			continue
 		_hit.append(target.get_instance_id())
+		# A hit earns the throw more time to find the next enemy.
+		_idle_time = 0.0
+		_wall_slide_distance = 0.0
 		target.take_damage(damage, origin)
+		if is_instance_valid(target) and not target.is_queued_for_deletion() and target.has_method("apply_hitstun"):
+			target.apply_hitstun(hitstun_duration)

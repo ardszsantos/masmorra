@@ -4,7 +4,7 @@ enum Move { DASH, SET_SQUARE, BONK, KNOWLEDGE }
 const FRAMES: SpriteFrames = preload("res://resources/player/player_sprite_frames.tres")
 const BOOK: Texture2D = preload("res://assets/abilities/nerd_book.svg")
 const SQUARE: Texture2D = preload("res://assets/abilities/set_square.svg")
-const ENEMY: Texture2D = preload("res://assets/sprites/triangular/triangle-idle.png")
+const ENEMY: Texture2D = preload("res://assets/sprites/triangular/triangulo_1.png")
 const BonkPose = preload("res://scripts/abilities/bonk_pose.gd")
 const SquareFlight = preload("res://scripts/abilities/set_square_flight.gd")
 const LOOP_SECONDS: float = 4.8
@@ -12,6 +12,7 @@ const CAST_TIME: float = 1.5
 const FLOOR_Y: float = 111.0
 const GOLD := Color("ffe49a")
 const BLUE := Color("a9dce5")
+var prepared_bonk: bool = false
 var move: Move = Move.DASH
 var _time: float = 0.0
 var _cycle: int = 0
@@ -53,10 +54,16 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 func _draw_gesture() -> void:
+	if prepared_bonk and move == Move.BONK:
+		_stroke(Vector2(100, 58), Vector2.RIGHT, clampf((_time - 1.0) / 0.5, 0, 1), Color.GREEN, "Mire")
+		_text(Vector2(9, 116), "Pare e prepare o livro", 17, GOLD)
+		return
 	var first := Vector2.RIGHT
 	var second := Vector2.RIGHT
 	if move == Move.SET_SQUARE:
 		first = Vector2.DOWN if _cycle % 2 == 0 else Vector2.UP
+		if prepared_bonk:
+			first = [Vector2.DOWN, Vector2.LEFT, Vector2(-1, -1).normalized()][_cycle % 3]
 		second = Vector2.RIGHT
 	elif move == Move.BONK:
 		first = Vector2.LEFT
@@ -141,6 +148,8 @@ func _draw_bonk() -> void:
 		BonkPose.draw_grip(self, body_center, center + _bonk_pose.book_offset, _bonk_pose.book_rotation, BOOK)
 	else:
 		_hero(center)
+	if prepared_bonk and elapsed < 0.0 and _time >= 1.0:
+		BonkPose.draw_grip(self, center, center + Vector2(15, 5), 0.0, BOOK)
 	_lamps(Vector2(252, 15), 3.0 if charged and wave_time < 0 else 0.0)
 	_text(Vector2(384, 22), "3 lâmpadas" if charged else "Sem lâmpadas", 18, GOLD)
 	var reach := 230.0 if charged else 115.0

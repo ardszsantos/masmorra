@@ -20,15 +20,19 @@
 [ext_resource type="Resource" uid="uid://barn2neqv7bw0" path="res://resources/rewards/fire_ring.tres" id="20_ring_reward"]
 [ext_resource type="Resource" path="res://resources/rewards/triangelo.tres" id="21_triangelo_reward"]
 [ext_resource type="Script" uid="uid://r0q8ay1mx5e8" path="res://scripts/ui/reward_guides.gd" id="22_reward_guides"]
-[ext_resource type="PackedScene" path="res://scenes/purple_head.tscn" id="23_purple_head"]
+[ext_resource type="PackedScene" path="res://scenes/corvo_pombo.tscn" id="23_corvo_pombo"]
 [ext_resource type="Script" uid="uid://bjnuijmvgneu2" path="res://scripts/ui/backpack.gd" id="24_backpack"]
 [ext_resource type="Texture2D" uid="uid://xxi4db6oxvq7" path="res://assets/upgrades/backpack.svg" id="25_backpack_icon"]
 [ext_resource type="Resource" path="res://resources/rewards/health.tres" id="26_health_reward"]
 [ext_resource type="Resource" path="res://resources/rewards/stamina.tres" id="27_stamina_reward"]
 [ext_resource type="Script" uid="uid://rpsn8xnfmlb5" path="res://scripts/ui/gesture_feedback.gd" id="28_feedback"]
-[ext_resource type="Script" path="res://scripts/ui/knowledge_hud.gd" id="29_knowledge"]
-[ext_resource type="Script" path="res://scripts/ui/menu_pause.gd" id="30_menu_pause"]
-[ext_resource type="Script" path="res://scripts/gameplay/run_checkpoint.gd" id="31_run_checkpoint"]
+[ext_resource type="Script" uid="uid://bbevpbbldsnbr" path="res://scripts/ui/knowledge_hud.gd" id="29_knowledge"]
+[ext_resource type="Script" uid="uid://cpjlrggsnkxvi" path="res://scripts/ui/menu_pause.gd" id="30_menu_pause"]
+[ext_resource type="Script" uid="uid://b6efpmphshadw" path="res://scripts/gameplay/run_checkpoint.gd" id="31_run_checkpoint"]
+
+[ext_resource type="Script" path="res://scripts/gameplay/character_selection.gd" id="character_selection"]
+[ext_resource type="PackedScene" path="res://scenes/impact_shockwave.tscn" id="32_shockwave"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area_padding.gd" id="33_safe_area"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8vrlf"]
 
@@ -41,6 +45,9 @@ bg_color = Color(0.48235294, 0, 0, 1)
 bg_color = Color(0.15361872, 0.33414668, 0.78235406, 1)
 
 [node name="Main" type="Node2D" unique_id=754678266]
+
+[node name="CharacterSelection" type="Node" parent="."]
+script = ExtResource("character_selection")
 
 [node name="Rooms" type="Node2D" parent="." unique_id=153501]
 
@@ -86,7 +93,7 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_v5gy4")
 step = 0.1
 value = 100.0
 
-[node name="KnowledgeHud" type="Control" parent="HUD/StatusHud/Stats" node_paths=PackedStringArray("knowledge")]
+[node name="KnowledgeHud" type="Control" parent="HUD/StatusHud/Stats" unique_id=1384246587 node_paths=PackedStringArray("knowledge")]
 custom_minimum_size = Vector2(280, 44)
 layout_mode = 2
 mouse_filter = 2
@@ -95,13 +102,14 @@ knowledge = NodePath("../../../../Player/Knowledge")
 
 [node name="BackpackButton" type="Button" parent="HUD/StatusHud/Stats" unique_id=930676280]
 visible = false
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 size_flags_horizontal = 0
 tooltip_text = "Mochila"
 focus_mode = 0
 toggle_mode = true
 icon = ExtResource("25_backpack_icon")
+expand_icon = true
 
 [node name="ScoreLabel" type="Label" parent="HUD/StatusHud/Stats" unique_id=36269822]
 layout_mode = 2
@@ -205,48 +213,12 @@ script = ExtResource("8_settings")
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -88.0
+offset_left = -96.0
 offset_top = 216.0
 offset_right = -24.0
-offset_bottom = 272.0
-text = "⚙"
+offset_bottom = 288.0
 
-[node name="SettingsPanel" type="PanelContainer" parent="HUD/SettingsMenu" unique_id=1440259807]
-visible = false
-layout_mode = 0
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -324.0
-offset_top = 284.0
-offset_right = -24.0
-offset_bottom = 396.0
-
-[node name="Margin" type="MarginContainer" parent="HUD/SettingsMenu/SettingsPanel" unique_id=1558661820]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
-
-[node name="Options" type="VBoxContainer" parent="HUD/SettingsMenu/SettingsPanel/Margin" unique_id=1350143063]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Title" type="Label" parent="HUD/SettingsMenu/SettingsPanel/Margin/Options" unique_id=1439544789]
-layout_mode = 2
-text = "Configurações"
-
-[node name="ReturnToMenu" type="Button" parent="HUD/SettingsMenu/SettingsPanel/Margin/Options" unique_id=707190976]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-text = "Voltar ao menu"
-
-[node name="CharacterInfo" type="Button" parent="HUD/SettingsMenu/SettingsPanel/Margin/Options"]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-text = "Info do personagem"
-
-[node name="GuideLayer" type="CanvasLayer" parent="HUD/SettingsMenu"]
+[node name="GuideLayer" type="CanvasLayer" parent="HUD/SettingsMenu" unique_id=708528608]
 layer = 20
 
 [node name="RewardGuides" type="Control" parent="HUD" unique_id=15139481 node_paths=PackedStringArray("rewards", "player")]
@@ -260,6 +232,10 @@ mouse_filter = 2
 script = ExtResource("22_reward_guides")
 rewards = NodePath("../../RoomRewards")
 player = NodePath("../../Player")
+
+[node name="SafeAreaPadding" type="Node" parent="HUD" node_paths=PackedStringArray("controls")]
+script = ExtResource("33_safe_area")
+controls = [NodePath("../StatusHud"), NodePath("../Minimap"), NodePath("../SettingsMenu/SettingsButton"), NodePath("../Backpack"), NodePath("../GestureQueueHud"), NodePath("../GestureFailureLabel"), NodePath("../RewardGuides")]
 
 [node name="StartMenu" parent="HUD" unique_id=2045299164 node_paths=PackedStringArray("transition") instance=ExtResource("15_start_menu")]
 transition = NodePath("../../RoomTransition")
@@ -275,7 +251,7 @@ script = ExtResource("4_gesture")
 [node name="EnemySpawner" type="Node" parent="." unique_id=1295962723]
 script = ExtResource("5_spawn")
 enemy_scene = ExtResource("7_enemy")
-enemy_variants = Array[PackedScene]([ExtResource("23_purple_head"), ExtResource("7_enemy")])
+enemy_variants = Array[PackedScene]([ExtResource("23_corvo_pombo"), ExtResource("7_enemy")])
 
 [node name="SpawnTimer" type="Timer" parent="EnemySpawner" unique_id=1874481758]
 wait_time = 2.0
@@ -295,24 +271,28 @@ player = NodePath("../Player")
 stroke_pad = NodePath("../HUD/StrokePad")
 stroke_gesture = NodePath("../StrokeGesture")
 
-[node name="MenuPause" type="Node" parent="."]
+[node name="MenuPause" type="Node" parent="." unique_id=1365976532]
 process_mode = 3
 script = ExtResource("30_menu_pause")
 
-[node name="RunCheckpoint" type="Node" parent="."]
+[node name="RunCheckpoint" type="Node" parent="." unique_id=1432578095]
 process_mode = 3
 script = ExtResource("31_run_checkpoint")
 
-[connection signal="pause_changed" from="HUD/SettingsMenu" to="MenuPause" method="set_settings_open"]
-[connection signal="pause_changed" from="HUD/Backpack" to="MenuPause" method="set_backpack_open"]
+[node name="ImpactShockwave" parent="." node_paths=PackedStringArray("abilities", "transition") instance=ExtResource("32_shockwave")]
+abilities = NodePath("../Player/Abilities")
+transition = NodePath("../RoomTransition")
+
 [connection signal="stroke_ended" from="HUD/StrokePad" to="StrokeGesture" method="end"]
 [connection signal="stroke_sampled" from="HUD/StrokePad" to="StrokeGesture" method="sample"]
 [connection signal="stroke_started" from="HUD/StrokePad" to="StrokeGesture" method="begin"]
+[connection signal="pause_changed" from="HUD/Backpack" to="MenuPause" method="set_backpack_open"]
+[connection signal="pause_changed" from="HUD/SettingsMenu" to="MenuPause" method="set_settings_open"]
 [connection signal="action_requested" from="StrokeGesture" to="Player" method="request_action"]
-[connection signal="gesture_rejected" from="StrokeGesture" to="HUD/GestureFeedback" method="reject_gesture"]
 [connection signal="direction_changed" from="StrokeGesture" to="Player" method="set_movement_direction"]
 [connection signal="gesture_completed" from="StrokeGesture" to="HUD/StrokePad" method="complete_queued_gesture"]
 [connection signal="gesture_completed" from="StrokeGesture" to="HUD/GestureQueueHud" method="complete_queued_gesture"]
+[connection signal="gesture_rejected" from="StrokeGesture" to="HUD/GestureFeedback" method="reject_gesture"]
 [connection signal="stroke_queue_cleared" from="StrokeGesture" to="HUD/StrokePad" method="clear_queued_stroke"]
 [connection signal="stroke_queue_cleared" from="StrokeGesture" to="HUD/GestureQueueHud" method="clear_queued_stroke"]
 [connection signal="stroke_queue_cleared" from="StrokeGesture" to="HUD/GestureFeedback" method="reset"]

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/room_reward.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/upgrades/boots.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/upgrades/boots.svg" id="3"]
+
+[resource]
+script = ExtResource("1")
+reward_id = &"boots"
+display_name = "Bota de corrida"
+world = "common"
+kind = 0
+icon = ExtResource("3")
+color = Color(0.55, 0.85, 1, 1)
+upgrade_scene = ExtResource("2")
